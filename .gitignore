@@ -1,0 +1,14 @@
+# 機密設定檔，不可提交
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/.temp/
+
+# 套件與暫存
+node_modules/
+
+# 系統與編輯器產生的檔案
+Thumbs.db
+.DS_Store
+.vscode/
