@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <title>齊麟宮 問事預約</title>
+  <title>齊麟宮服務項目預約</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
   <header class="plaque">
     <div class="plaque__frame">
       <h1 class="plaque__name">齊麟宮</h1>
-      <p class="plaque__title">問事預約</p>
+      <p class="plaque__title">服務項目預約時段</p>
     </div>
   </header>
   <div class="fret" aria-hidden="true"></div>
@@ -45,7 +45,7 @@
       </section>
 
       <!-- 預約成功提示 -->
-      <p id="success" class="success" role="status" hidden>預約成功，期待您的到來。</p>
+      <p id="success" class="success" role="status" hidden>預約成功！若要取消請提前告知。</p>
 
       <!-- 我的預約 -->
       <section id="my-booking" class="mine" aria-labelledby="mine-heading" hidden>
@@ -58,10 +58,15 @@
       <section class="notice" aria-labelledby="notice-heading">
         <h2 id="notice-heading" class="section-heading">預約須知</h2>
         <ul class="notice__list">
-          <li>每個 LINE 帳號一次可預約一個時段，該次結束後才能再約下一次。</li>
-          <li>請於預約時間前 10 分鐘到場。</li>
-          <li>如需取消或更改，請直接傳訊息給本官方帳號，由宮方為您處理。</li>
+          <li>每次只可預約一個時段，該次結束或取消後才能再進行預約。</li>
+          <li>附近停車較為不便，需自行注意時間。</li>
+          <li>若需取消或更改，請直接傳訊息給本官方帳號，由宮方為您處理。</li>
           <li>遇宮內活動或特殊情況，宮方得調整或取消預約，並會主動與您聯繫。</li>
+          <li>以下為各服務事項注意事項：</li>
+          <li>【問事】姓名、農曆生日、地址，費用 600元以上隨喜。</li>
+          <li>【收驚】當事人及他的深色上衣一件，費用 300元以上隨喜。</li>
+          <li>【解厄】姓名、農曆生日、地址，費用 600元以上隨喜。</li>
+          <li>【補財庫】姓名、農曆生日、地址，費用 2000元以上隨喜。</li>
         </ul>
       </section>
 
@@ -74,7 +79,7 @@
       <!-- 選擇時段 -->
       <section id="slots-section" aria-labelledby="slots-heading" hidden>
         <h2 id="slots-heading" class="section-heading"></h2>
-        <p id="slots-note" class="slots-note" hidden>您已有一筆預約，該次結束後才能再約下一次。</p>
+        <p id="slots-note" class="slots-note" hidden>您已有一筆預約，該次結束或取消後才能再度進行預約。</p>
         <ul id="slots" class="slots"></ul>
       </section>
 
@@ -111,12 +116,12 @@
             <select id="close-date" class="field__input"></select>
           </label>
           <label class="field">
-            <span class="field__label">範圍</span>
+            <span class="field__label">時段</span>
             <select id="close-hour" class="field__input"></select>
           </label>
           <label class="field">
             <span class="field__label">原因（會顯示給信眾看）</span>
-            <input id="close-reason" class="field__input" type="text" maxlength="50" placeholder="例如：進香、宮內法會">
+            <input id="close-reason" class="field__input" type="text" maxlength="50" placeholder="例如：進香、法會">
           </label>
           <div id="close-error" class="form-error" role="alert" hidden></div>
           <button class="btn btn--primary btn--block" type="submit">設定暫停</button>
@@ -130,7 +135,7 @@
         <h2 id="admins-heading" class="section-heading">管理者</h2>
         <div id="admins"></div>
         <form id="admin-add-form" class="panel" novalidate hidden>
-          <p class="panel__lead">新增一般管理者</p>
+          <p class="panel__lead">新增管理者</p>
           <label class="field">
             <span class="field__label">對方的識別碼</span>
             <input id="admin-add-id" class="field__input" type="text" autocomplete="off"
