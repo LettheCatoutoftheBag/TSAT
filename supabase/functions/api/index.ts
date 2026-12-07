@@ -13,7 +13,7 @@
 //   admin_closures  暫停服務清單
 //   admin_close     設定暫停服務
 //   admin_reopen    解除暫停服務
-//   admin_list      管理者名單
+//   admin_list      管理者名單（一般管理者只看得到自己）
 //
 // 僅最高權限管理者可用：
 //   admin_add       新增一般管理者
@@ -472,6 +472,15 @@ async function actionAdminReopen(db: Db, body: Body): Promise<Result> {
 // ---------------------------------------------------------------------
 
 async function actionAdminList(db: Db, admin: Admin): Promise<Result> {
+  // 一般管理者只看得到自己那一列，而且不回傳識別碼。
+  // 完整名單與識別碼只給最高權限（移除管理者時需要識別碼）。
+  if (admin.role !== "owner") {
+    return {
+      ok: true,
+      admins: [{ displayName: admin.display_name, role: admin.role, isMe: true }],
+    };
+  }
+
   const { data, error } = await db.from("admins")
     .select("line_user_id, display_name, role, created_at")
     .order("created_at");

@@ -325,7 +325,8 @@
       const main = el("div", "record__main");
       main.append(
         el("p", "record__name", a.isMe ? `${a.displayName}（您）` : a.displayName),
-        el("p", "record__meta", a.role === "owner" ? "最高權限" : "一般管理者"),
+        // 一般管理者只會收到自己那一列，也不顯示權限等級
+        el("p", "record__meta", !isOwner ? "管理者" : a.role === "owner" ? "最高權限" : "一般管理者"),
       );
       row.append(main);
 
