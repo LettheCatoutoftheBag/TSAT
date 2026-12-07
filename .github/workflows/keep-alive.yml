@@ -1,0 +1,26 @@
+# 每天自動呼叫一次後端的「查詢時段」，讓 Supabase 免費專案保持活動，
+# 避免因為一週內沒有資料庫活動而被暫停。
+#
+# 注意：公開儲存庫若連續 60 天沒有任何提交，GitHub 會自動停用排程，
+# 並寄信通知。收到通知時，到 Actions 頁面按「Enable workflow」重新啟用即可。
+
+name: Keep Supabase active
+
+on:
+  schedule:
+    # 每天 UTC 01:17，即臺灣時間 09:17
+    - cron: "17 1 * * *"
+  # 允許在 Actions 頁面手動執行，方便測試
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 呼叫查詢時段
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            -X POST "https://zrvpspqepmyvyuvxdyao.supabase.co/functions/v1/api" \
+            -H "Content-Type: application/json" \
+            -d '{"action":"slots"}' \
+            | head -c 200
