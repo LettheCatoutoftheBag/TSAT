@@ -1,0 +1,448 @@
+/* =====================================================================
+   TSAT 預約頁面樣式
+   風格：傳統廟宇。朱紅與金為主色，頁首仿匾額，其餘保持素淨以利閱讀。
+   ===================================================================== */
+
+:root {
+  --red: #a51c1c;        /* 朱紅：主色 */
+  --red-deep: #7c1010;   /* 深朱：按下時、重點文字 */
+  --gold: #c99a2e;       /* 金：邊框與標示 */
+  --gold-soft: #f1dfae;  /* 淡金：匾額文字、底色 */
+  --paper: #f7f0df;      /* 頁面底色 */
+  --card: #fffcf5;       /* 區塊底色 */
+  --ink: #2b1a14;        /* 內文 */
+  --muted: #75655a;      /* 次要文字 */
+  --line: #e2d3b0;       /* 分隔線 */
+  --off: #ede4d0;        /* 不可預約的底色 */
+
+  --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC",
+          "Microsoft JhengHei", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+h1, h2, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
+ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ---------- 頁首：匾額 ---------- */
+
+.plaque {
+  background: var(--red);
+  padding: 22px 18px 20px;
+  padding-top: calc(22px + env(safe-area-inset-top));
+}
+
+.plaque__frame {
+  max-width: 444px;
+  margin: 0 auto;
+  padding: 18px 12px 16px;
+  border: 2px solid var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: 4px;
+  text-align: center;
+}
+
+.plaque__name {
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: 2.1rem;
+  line-height: 1.3;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;   /* 抵銷字距造成的偏移，讓文字置中 */
+  color: var(--gold-soft);
+}
+
+.plaque__title {
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.6em;
+  text-indent: 0.6em;
+  color: #fff;
+}
+
+/* 回紋飾帶 */
+.fret {
+  height: 16px;
+  background-color: var(--red-deep);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='16'%3E%3Cpath d='M0 13H17V3H5V10H12V6.500' fill='none' stroke='%23c99a2e' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+/* ---------- 版面 ---------- */
+
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px calc(40px + env(safe-area-inset-bottom));
+}
+
+.page > section { margin-bottom: 28px; }
+
+.section-heading {
+  margin-bottom: 10px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--red-deep);
+}
+
+/* ---------- 狀態訊息 ---------- */
+
+.status {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+.status .btn { margin-top: 14px; }
+
+.success {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--gold-soft);
+  border-left: 5px solid var(--gold);
+  font-weight: 600;
+}
+
+/* ---------- 我的預約 ---------- */
+
+.mine {
+  padding: 16px 18px 18px;
+  background: var(--red);
+  color: #fff;
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+}
+
+.mine__heading {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--gold-soft);
+}
+
+.mine__when {
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: 1.55rem;
+  line-height: 1.4;
+}
+
+.mine__when span { display: inline-block; }   /* 日期與時間各自不斷行 */
+
+.mine__detail { font-size: 1.05rem; }
+
+.mine__hint {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(241, 223, 174, 0.45);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--gold-soft);
+}
+
+/* ---------- 預約須知 ---------- */
+
+.notice {
+  padding: 16px 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--red);
+  border-radius: 4px;
+}
+
+.notice__list li {
+  position: relative;
+  padding-left: 1.1em;
+  font-size: 0.97rem;
+}
+.notice__list li + li { margin-top: 6px; }
+.notice__list li::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.72em;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+/* ---------- 日期 ---------- */
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 82px;
+  padding: 8px 2px 7px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.date__day {
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: 1.2rem;
+}
+.date__week { font-size: 0.85rem; color: var(--muted); }
+.date__left { margin-top: 2px; font-size: 0.85rem; font-weight: 600; color: var(--red); }
+
+.date--full .date__left,
+.date--closed .date__left { color: var(--muted); font-weight: 400; }
+
+.date--mine { border-color: var(--gold); }
+.date--mine .date__left { color: var(--red-deep); }
+
+.date[aria-pressed="true"] {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.date[aria-pressed="true"] .date__week,
+.date[aria-pressed="true"] .date__left { color: var(--gold-soft); }
+
+/* ---------- 時段 ---------- */
+
+.slots-note {
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.slots {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 12px 8px 16px;
+}
+.slot + .slot { border-top: 1px solid var(--line); }
+
+.slot__time {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+
+.slot__state {
+  text-align: right;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.slot__reason { display: block; font-size: 0.88rem; }
+
+.slot--off { background: var(--off); }
+.slot--off .slot__time { color: var(--muted); font-weight: 700; }
+
+.slot--mine { background: var(--gold-soft); }
+.slot--mine .slot__state { color: var(--red-deep); font-weight: 700; }
+
+.slot--free .slot__state { color: var(--ink); }
+
+/* ---------- 按鈕 ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn--primary { background: var(--red); color: #fff; }
+.btn--primary:active { background: var(--red-deep); }
+.btn--primary:disabled { background: var(--muted); cursor: default; }
+
+.btn--outline { background: var(--card); border-color: var(--red); color: var(--red); }
+.btn--outline:active { background: var(--gold-soft); }
+
+.btn--plain { background: transparent; color: var(--muted); }
+
+.slot .btn { min-width: 88px; }
+
+/* ---------- 預約表單 ---------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 26, 20, 0.55);
+  z-index: 10;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 11;
+  max-width: 480px;
+  max-height: 92vh;
+  margin: 0 auto;
+  padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--card);
+  border-top: 4px solid var(--red);
+  border-radius: 10px 10px 0 0;
+  animation: sheet-up 0.22s ease-out;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: none; }
+}
+
+.sheet__heading {
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: 1.35rem;
+  line-height: 1.45;
+  color: var(--red-deep);
+}
+
+.sheet__account {
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.field { display: block; margin-bottom: 18px; }
+
+.field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.field__input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  font-size: 1.1rem;
+}
+.field__input:focus { border-color: var(--red); outline: none; }
+
+.services {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.service { position: relative; }
+
+.service input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.service span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  font-size: 1.1rem;
+}
+
+.service input:checked + span {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  font-weight: 600;
+}
+
+.service input:focus-visible + span {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.form-error {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: #fbe9e6;
+  border-left: 4px solid var(--red);
+  color: var(--red-deep);
+  font-size: 0.97rem;
+}
+
+.sheet__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.confirm__lead { margin-bottom: 8px; font-weight: 600; }
+
+.confirm {
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+.confirm > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 14px;
+}
+.confirm > div + div { border-top: 1px solid var(--line); }
+.confirm dt { color: var(--muted); white-space: nowrap; }
+.confirm dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+body.sheet-open { overflow: hidden; }

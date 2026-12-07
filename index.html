@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>問事預約</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <!-- 修改 style.css 或 app.js 後，把下面兩處的 v= 數字加 1，手機才會載入新版 -->
+  <link rel="stylesheet" href="assets/style.css?v=1">
+</head>
+<body>
+
+  <!-- ============ 頁首：宮廟名稱（可直接修改下方文字） ============ -->
+  <header class="plaque">
+    <div class="plaque__frame">
+      <h1 class="plaque__name">○○宮</h1>
+      <p class="plaque__title">問事預約</p>
+    </div>
+  </header>
+  <div class="fret" aria-hidden="true"></div>
+
+  <main class="page">
+
+    <!-- 載入中與錯誤訊息 -->
+    <section id="status" class="status" role="status" aria-live="polite">
+      <p id="status-text">正在讀取可預約的時段…</p>
+      <button id="status-retry" class="btn btn--outline" type="button" hidden>重新讀取</button>
+    </section>
+
+    <!-- 預約成功提示 -->
+    <p id="success" class="success" role="status" hidden>預約成功，期待您的到來。</p>
+
+    <!-- 我的預約 -->
+    <section id="my-booking" class="mine" aria-labelledby="mine-heading" hidden>
+      <h2 id="mine-heading" class="mine__heading">您的預約</h2>
+      <p class="mine__when"><span id="mine-date"></span> <span id="mine-time"></span></p>
+      <p id="mine-detail" class="mine__detail"></p>
+      <p class="mine__hint">如需取消或更改，請直接傳訊息給本官方帳號，由宮方為您處理。</p>
+    </section>
+
+    <!-- ============ 預約須知（可直接修改下方文字，每個 <li> 是一點） ============ -->
+    <section class="notice" aria-labelledby="notice-heading">
+      <h2 id="notice-heading" class="section-heading">預約須知</h2>
+      <ul class="notice__list">
+        <li>每個 LINE 帳號一次可預約一個時段，該次結束後才能再約下一次。</li>
+        <li>請於預約時間前 10 分鐘到場。</li>
+        <li>如需取消或更改，請直接傳訊息給本官方帳號，由宮方為您處理。</li>
+        <li>遇宮內活動或特殊情況，宮方得調整或取消預約，並會主動與您聯繫。</li>
+      </ul>
+    </section>
+
+    <!-- 選擇日期 -->
+    <section id="dates-section" aria-labelledby="dates-heading" hidden>
+      <h2 id="dates-heading" class="section-heading">選擇日期</h2>
+      <div id="dates" class="dates"></div>
+    </section>
+
+    <!-- 選擇時段 -->
+    <section id="slots-section" aria-labelledby="slots-heading" hidden>
+      <h2 id="slots-heading" class="section-heading"></h2>
+      <p id="slots-note" class="slots-note" hidden>您已有一筆預約，該次結束後才能再約下一次。</p>
+      <ul id="slots" class="slots"></ul>
+    </section>
+
+  </main>
+
+  <!-- 預約表單（從下方滑出） -->
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-heading" hidden>
+
+    <h2 id="sheet-heading" class="sheet__heading"></h2>
+    <p id="sheet-account" class="sheet__account"></p>
+
+    <!-- 第一步：填寫 -->
+    <form id="step-form" novalidate>
+      <label class="field">
+        <span class="field__label">真實姓名</span>
+        <input id="input-name" class="field__input" type="text" maxlength="30"
+               autocomplete="name" placeholder="請填寫全名" required>
+      </label>
+
+      <fieldset class="field">
+        <legend class="field__label">服務事項</legend>
+        <div id="services" class="services"></div>
+      </fieldset>
+
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+
+      <div class="sheet__actions">
+        <button class="btn btn--primary" type="submit">下一步</button>
+        <button class="btn btn--plain" type="button" data-close>取消</button>
+      </div>
+    </form>
+
+    <!-- 第二步：確認 -->
+    <div id="step-confirm" hidden>
+      <p class="confirm__lead">請確認預約內容</p>
+      <dl class="confirm">
+        <div><dt>日期</dt><dd id="confirm-date"></dd></div>
+        <div><dt>時間</dt><dd id="confirm-time"></dd></div>
+        <div><dt>姓名</dt><dd id="confirm-name"></dd></div>
+        <div><dt>服務事項</dt><dd id="confirm-service"></dd></div>
+      </dl>
+
+      <p id="confirm-error" class="form-error" role="alert" hidden></p>
+
+      <div class="sheet__actions">
+        <button id="btn-submit" class="btn btn--primary" type="button">確認預約</button>
+        <button id="btn-back" class="btn btn--plain" type="button">返回修改</button>
+      </div>
+    </div>
+  </div>
+
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="assets/app.js?v=1"></script>
+</body>
+</html>
