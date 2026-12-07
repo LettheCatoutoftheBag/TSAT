@@ -33,10 +33,10 @@ body {
   line-height: 1.7;
 }
 
-h1, h2, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
+h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
 ul { list-style: none; }
 fieldset { border: 0; min-width: 0; }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 
 :focus-visible {
@@ -127,7 +127,7 @@ button, input { font: inherit; color: inherit; }
   padding: 20px 16px calc(40px + env(safe-area-inset-bottom));
 }
 
-.page > section { margin-bottom: 28px; }
+.view > section { margin-bottom: 28px; }
 
 .section-heading {
   margin-bottom: 10px;
@@ -168,6 +168,12 @@ button, input { font: inherit; color: inherit; }
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--gold-soft);
+}
+
+.mine__item + .mine__item {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(241, 223, 174, 0.45);
 }
 
 .mine__when {
@@ -331,6 +337,8 @@ button, input { font: inherit; color: inherit; }
 .btn--outline:active { background: var(--gold-soft); }
 
 .btn--plain { background: transparent; color: var(--muted); }
+.btn--block { width: 100%; }
+.btn--outline:disabled { border-color: var(--line); color: var(--muted); cursor: default; }
 
 .slot .btn { min-width: 88px; }
 
@@ -474,3 +482,222 @@ button, input { font: inherit; color: inherit; }
 .confirm dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 
 body.sheet-open { overflow: hidden; }
+
+/* =====================================================================
+   管理畫面（只有管理者會看到）
+   ===================================================================== */
+
+/* ---------- 預約／管理 切換鈕 ---------- */
+
+.tabs {
+  display: flex;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 16px 0;
+  gap: 8px;
+}
+
+.tab {
+  flex: 1;
+  min-height: 48px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab[aria-pressed="true"] {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+/* ---------- 名單範圍切換與月份 ---------- */
+
+.switch {
+  display: flex;
+  margin-bottom: 12px;
+  border: 1.5px solid var(--red);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.switch__btn {
+  flex: 1;
+  min-height: 44px;
+  background: var(--card);
+  border: 0;
+  font-weight: 600;
+  color: var(--red);
+  cursor: pointer;
+}
+
+.switch__btn[aria-pressed="true"] { background: var(--red); color: #fff; }
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.month-nav .btn { padding: 0 10px; font-size: 0.97rem; }
+
+.month-nav__label {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* ---------- 清單 ---------- */
+
+.sub-heading {
+  margin: 16px 0 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.records {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+}
+.record + .record { border-top: 1px solid var(--line); }
+
+.record__main { min-width: 0; overflow-wrap: anywhere; }
+
+.record__time {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.record__name { font-weight: 600; }
+
+.record__meta,
+.record__status {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.record__status { margin-top: 2px; }
+
+.record--cancelled { background: var(--off); }
+.record--cancelled .record__time,
+.record--cancelled .record__name { color: var(--muted); text-decoration: line-through; }
+.record--cancelled .record__status { color: var(--red-deep); }
+
+.record .btn { flex-shrink: 0; min-width: 76px; padding: 0 14px; }
+
+.empty {
+  padding: 18px 16px;
+  background: var(--card);
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---------- 表單區塊 ---------- */
+
+.panel {
+  padding: 16px 16px 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--red);
+  border-radius: 4px;
+}
+
+#admins + .panel { margin-top: 14px; }
+
+.panel__lead { margin-bottom: 12px; font-weight: 700; }
+
+.panel__hint {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+select.field__input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%237c1010' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.conflicts {
+  margin: 6px 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+/* ---------- 取消預約的確認勾選 ---------- */
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-bottom: 16px;
+  padding: 8px 14px;
+  background: var(--gold-soft);
+  border: 1.5px solid var(--gold);
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check input {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  accent-color: var(--red);
+}
+
+/* ---------- 頁尾 ---------- */
+
+.foot {
+  margin-top: 36px;
+  text-align: center;
+}
+
+.foot__link {
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.foot__text {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+}

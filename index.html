@@ -8,12 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-  <!-- 修改 style.css 或 app.js 後，把下面兩處的 v= 數字加 1，手機才會載入新版 -->
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <!-- 修改 style.css、app.js、admin.js 或 deity.jpg 後，把對應連結的 v= 數字加 1，手機才會載入新版 -->
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 
-  <!-- ============ 頁首：宮廟名稱（可直接修改下方文字） ============ -->
+  <!-- ============ 頁首：主神照片與宮廟名稱（名稱可直接修改下方文字） ============ -->
   <div class="hero">
     <img class="hero__image" src="assets/deity.jpg?v=2" alt="主神關聖帝君" width="960" height="719">
   </div>
@@ -25,53 +25,140 @@
   </header>
   <div class="fret" aria-hidden="true"></div>
 
+  <!-- 只有管理者會看到的切換鈕 -->
+  <nav id="tabs" class="tabs" aria-label="切換畫面" hidden>
+    <button class="tab" type="button" data-view="booking" aria-pressed="true">預約</button>
+    <button class="tab" type="button" data-view="admin" aria-pressed="false">管理</button>
+  </nav>
+
   <main class="page">
 
-    <!-- 載入中與錯誤訊息 -->
-    <section id="status" class="status" role="status" aria-live="polite">
-      <p id="status-text">正在讀取可預約的時段…</p>
-      <button id="status-retry" class="btn btn--outline" type="button" hidden>重新讀取</button>
-    </section>
+    <!-- ==================================================================
+         預約畫面（信眾與管理者都會看到）
+         ================================================================== -->
+    <div id="view-booking" class="view">
 
-    <!-- 預約成功提示 -->
-    <p id="success" class="success" role="status" hidden>預約成功，期待您的到來。</p>
+      <!-- 載入中與錯誤訊息 -->
+      <section id="status" class="status" role="status" aria-live="polite">
+        <p id="status-text">正在讀取可預約的時段…</p>
+        <button id="status-retry" class="btn btn--outline" type="button" hidden>重新讀取</button>
+      </section>
 
-    <!-- 我的預約 -->
-    <section id="my-booking" class="mine" aria-labelledby="mine-heading" hidden>
-      <h2 id="mine-heading" class="mine__heading">您的預約</h2>
-      <p class="mine__when"><span id="mine-date"></span> <span id="mine-time"></span></p>
-      <p id="mine-detail" class="mine__detail"></p>
-      <p class="mine__hint">如需取消或更改，請直接傳訊息給本官方帳號，由宮方為您處理。</p>
-    </section>
+      <!-- 預約成功提示 -->
+      <p id="success" class="success" role="status" hidden>預約成功，期待您的到來。</p>
 
-    <!-- ============ 預約須知（可直接修改下方文字，每個 <li> 是一點） ============ -->
-    <section class="notice" aria-labelledby="notice-heading">
-      <h2 id="notice-heading" class="section-heading">預約須知</h2>
-      <ul class="notice__list">
-        <li>每個 LINE 帳號一次可預約一個時段，該次結束後才能再約下一次。</li>
-        <li>請於預約時間前 10 分鐘到場。</li>
-        <li>如需取消或更改，請直接傳訊息給本官方帳號，由宮方為您處理。</li>
-        <li>遇宮內活動或特殊情況，宮方得調整或取消預約，並會主動與您聯繫。</li>
-      </ul>
-    </section>
+      <!-- 我的預約 -->
+      <section id="my-booking" class="mine" aria-labelledby="mine-heading" hidden>
+        <h2 id="mine-heading" class="mine__heading">您的預約</h2>
+        <ul id="mine-list" class="mine__list"></ul>
+        <p id="mine-hint" class="mine__hint"></p>
+      </section>
 
-    <!-- 選擇日期 -->
-    <section id="dates-section" aria-labelledby="dates-heading" hidden>
-      <h2 id="dates-heading" class="section-heading">選擇日期</h2>
-      <div id="dates" class="dates"></div>
-    </section>
+      <!-- ============ 預約須知（可直接修改下方文字，每個 <li> 是一點） ============ -->
+      <section class="notice" aria-labelledby="notice-heading">
+        <h2 id="notice-heading" class="section-heading">預約須知</h2>
+        <ul class="notice__list">
+          <li>每個 LINE 帳號一次可預約一個時段，該次結束後才能再約下一次。</li>
+          <li>請於預約時間前 10 分鐘到場。</li>
+          <li>如需取消或更改，請直接傳訊息給本官方帳號，由宮方為您處理。</li>
+          <li>遇宮內活動或特殊情況，宮方得調整或取消預約，並會主動與您聯繫。</li>
+        </ul>
+      </section>
 
-    <!-- 選擇時段 -->
-    <section id="slots-section" aria-labelledby="slots-heading" hidden>
-      <h2 id="slots-heading" class="section-heading"></h2>
-      <p id="slots-note" class="slots-note" hidden>您已有一筆預約，該次結束後才能再約下一次。</p>
-      <ul id="slots" class="slots"></ul>
-    </section>
+      <!-- 選擇日期 -->
+      <section id="dates-section" aria-labelledby="dates-heading" hidden>
+        <h2 id="dates-heading" class="section-heading">選擇日期</h2>
+        <div id="dates" class="dates"></div>
+      </section>
+
+      <!-- 選擇時段 -->
+      <section id="slots-section" aria-labelledby="slots-heading" hidden>
+        <h2 id="slots-heading" class="section-heading"></h2>
+        <p id="slots-note" class="slots-note" hidden>您已有一筆預約，該次結束後才能再約下一次。</p>
+        <ul id="slots" class="slots"></ul>
+      </section>
+
+    </div>
+
+    <!-- ==================================================================
+         管理畫面（只有管理者會看到；後端也會擋下非管理者的請求）
+         ================================================================== -->
+    <div id="view-admin" class="view" hidden>
+
+      <p id="admin-message" class="success" role="status" hidden></p>
+
+      <!-- 預約名單 -->
+      <section aria-labelledby="records-heading">
+        <h2 id="records-heading" class="section-heading">預約名單</h2>
+        <div class="switch" role="group" aria-label="名單範圍">
+          <button class="switch__btn" type="button" data-list="upcoming" aria-pressed="true">即將到來</button>
+          <button class="switch__btn" type="button" data-list="history" aria-pressed="false">歷史紀錄</button>
+        </div>
+        <div id="month-nav" class="month-nav" hidden>
+          <button id="month-prev" class="btn btn--plain" type="button">上個月</button>
+          <span id="month-label" class="month-nav__label"></span>
+          <button id="month-next" class="btn btn--plain" type="button">下個月</button>
+        </div>
+        <div id="records"></div>
+      </section>
+
+      <!-- 暫停服務 -->
+      <section aria-labelledby="closures-heading">
+        <h2 id="closures-heading" class="section-heading">暫停服務</h2>
+        <form id="close-form" class="panel" novalidate>
+          <label class="field">
+            <span class="field__label">日期</span>
+            <select id="close-date" class="field__input"></select>
+          </label>
+          <label class="field">
+            <span class="field__label">範圍</span>
+            <select id="close-hour" class="field__input"></select>
+          </label>
+          <label class="field">
+            <span class="field__label">原因（會顯示給信眾看）</span>
+            <input id="close-reason" class="field__input" type="text" maxlength="50" placeholder="例如：進香、宮內法會">
+          </label>
+          <div id="close-error" class="form-error" role="alert" hidden></div>
+          <button class="btn btn--primary btn--block" type="submit">設定暫停</button>
+        </form>
+        <h3 class="sub-heading">已設定的暫停</h3>
+        <div id="closures"></div>
+      </section>
+
+      <!-- 管理者 -->
+      <section aria-labelledby="admins-heading">
+        <h2 id="admins-heading" class="section-heading">管理者</h2>
+        <div id="admins"></div>
+        <form id="admin-add-form" class="panel" novalidate hidden>
+          <p class="panel__lead">新增一般管理者</p>
+          <label class="field">
+            <span class="field__label">對方的識別碼</span>
+            <input id="admin-add-id" class="field__input" type="text" autocomplete="off"
+                   autocapitalize="off" spellcheck="false" placeholder="U 開頭，共 33 個字元">
+          </label>
+          <label class="field">
+            <span class="field__label">名稱（方便辨識是誰）</span>
+            <input id="admin-add-name" class="field__input" type="text" maxlength="30">
+          </label>
+          <div id="admin-add-error" class="form-error" role="alert" hidden></div>
+          <button class="btn btn--primary btn--block" type="submit">新增管理者</button>
+          <p class="panel__hint">請對方用自己的 LINE 開啟本頁，按最下方的「複製我的識別碼」後傳給您。</p>
+        </form>
+      </section>
+
+    </div>
+
+    <!-- 頁尾：取得自己的識別碼（新增管理者時使用） -->
+    <footer class="foot">
+      <button id="copy-id" class="foot__link" type="button" hidden>複製我的識別碼</button>
+      <input id="copy-id-text" class="foot__text" type="text" readonly hidden aria-label="我的識別碼">
+    </footer>
 
   </main>
 
-  <!-- 預約表單（從下方滑出） -->
   <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+
+  <!-- 預約表單（從下方滑出） -->
   <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-heading" hidden>
 
     <h2 id="sheet-heading" class="sheet__heading"></h2>
@@ -80,7 +167,7 @@
     <!-- 第一步：填寫 -->
     <form id="step-form" novalidate>
       <label class="field">
-        <span class="field__label">真實姓名</span>
+        <span id="label-name" class="field__label">真實姓名</span>
         <input id="input-name" class="field__input" type="text" maxlength="30"
                autocomplete="name" placeholder="請填寫全名" required>
       </label>
@@ -89,6 +176,12 @@
         <legend class="field__label">服務事項</legend>
         <div id="services" class="services"></div>
       </fieldset>
+
+      <!-- 只有管理者會看到 -->
+      <label id="field-note" class="field" hidden>
+        <span class="field__label">備註（只有管理者看得到）</span>
+        <input id="input-note" class="field__input" type="text" maxlength="200" placeholder="例如：聯絡電話">
+      </label>
 
       <p id="form-error" class="form-error" role="alert" hidden></p>
 
@@ -106,6 +199,7 @@
         <div><dt>時間</dt><dd id="confirm-time"></dd></div>
         <div><dt>姓名</dt><dd id="confirm-name"></dd></div>
         <div><dt>服務事項</dt><dd id="confirm-service"></dd></div>
+        <div id="confirm-note-row" hidden><dt>備註</dt><dd id="confirm-note"></dd></div>
       </dl>
 
       <p id="confirm-error" class="form-error" role="alert" hidden></p>
@@ -117,7 +211,31 @@
     </div>
   </div>
 
+  <!-- 取消預約（管理者） -->
+  <div id="cancel-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="cancel-heading" hidden>
+    <h2 id="cancel-heading" class="sheet__heading">取消這筆預約</h2>
+    <p class="sheet__account">取消前請先聯絡信眾。取消後這個時段會重新開放預約。</p>
+    <dl class="confirm">
+      <div><dt>日期</dt><dd id="cancel-date"></dd></div>
+      <div><dt>時間</dt><dd id="cancel-time"></dd></div>
+      <div><dt>姓名</dt><dd id="cancel-name"></dd></div>
+      <div><dt>LINE 名稱</dt><dd id="cancel-line"></dd></div>
+      <div><dt>服務事項</dt><dd id="cancel-service"></dd></div>
+      <div id="cancel-note-row" hidden><dt>備註</dt><dd id="cancel-note"></dd></div>
+    </dl>
+    <label class="check">
+      <input id="cancel-notified" type="checkbox">
+      <span>我已通知這位信眾</span>
+    </label>
+    <p id="cancel-error" class="form-error" role="alert" hidden></p>
+    <div class="sheet__actions">
+      <button id="btn-cancel-confirm" class="btn btn--primary" type="button" disabled>確認取消預約</button>
+      <button class="btn btn--plain" type="button" data-close>不取消</button>
+    </div>
+  </div>
+
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <script src="assets/app.js?v=1"></script>
+  <script src="assets/app.js?v=2"></script>
+  <script src="assets/admin.js?v=1"></script>
 </body>
 </html>

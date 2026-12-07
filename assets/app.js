@@ -7,6 +7,7 @@
 //   3. 使用者選時段、填表單、確認後，向後端建立預約（book）
 //
 // 所有規則都由後端判斷，這裡只負責顯示與送出。
+// 管理畫面的程式在 admin.js，共用這裡放在 window.TSAT 的工具。
 // =====================================================================
 
 (() => {
@@ -31,7 +32,10 @@
     selectedDate: null,  // 目前選到的日期
     picked: null,        // 表單正在預約的時段 { date, weekday, hour }
     sending: false,      // 是否正在送出
+    view: "booking",     // 目前顯示的畫面：booking 或 admin
+    sheet: null,         // 目前開啟的表單元素
     opener: null,        // 開啟表單前的焦點位置，關閉後還原
+    adminReady: false,   // 管理畫面是否已啟動
   };
 
   const $ = (id) => document.getElementById(id);
@@ -50,6 +54,16 @@
   function formatShortDate(date) {
     const [, m, d] = date.split("-").map(Number);
     return `${m}/${d}`;
+  }
+
+  // "2026-12-10" → 4（週四）。用 UTC 計算，避免手機時區影響結果。
+  function weekdayOf(date) {
+    return new Date(`${date}T00:00:00Z`).getUTCDay();
+  }
+
+  // "2026-12-10" → "12月10日（四）"
+  function formatDateWithWeekday(date) {
+    return `${formatDate(date)}（${WEEKDAYS[weekdayOf(date)]}）`;
   }
 
   // 13 → "13:00–14:00"
@@ -71,6 +85,9 @@
   function storageSet(store, key, value) {
     try { store.setItem(key, value); } catch { /* 存不了就算了 */ }
   }
+
+  const isAdmin = () => !!(state.data && state.data.me && state.data.me.isAdmin);
+  const myBookings = () => (state.data && state.data.me && state.data.me.bookings) || [];
 
   // -------------------------------------------------------------------
   // 狀態訊息
@@ -103,6 +120,7 @@
   function relogin() {
     const last = Number(storageGet(sessionStorage, RELOGIN_KEY) || 0);
     if (Date.now() - last < 30 * 1000) {
+      showView("booking");
       showStatus("無法確認您的 LINE 身分，請關閉頁面後重新開啟。", false);
       return;
     }
@@ -117,39 +135,39 @@
   // 呼叫後端
   // -------------------------------------------------------------------
 
+  // 帶著 ID 權杖呼叫後端，回傳後端的 JSON。
+  // 回傳 null 代表沒有結果：網路失敗，或身分過期正在重新登入。
   async function callApi(payload) {
-    const res = await fetch(CONFIG.apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    let body = null;
-    try { body = await res.json(); } catch { /* 回應不是 JSON */ }
-    return { status: res.status, body };
+    const idToken = getIdToken();
+    if (!idToken) { relogin(); return null; }
+
+    let res;
+    try {
+      res = await fetch(CONFIG.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, idToken }),
+      });
+    } catch {
+      return null;
+    }
+
+    if (res.status === 401) { relogin(); return null; }
+    try { return await res.json(); } catch { return null; }
   }
 
   async function loadSlots() {
-    const idToken = getIdToken();
-    if (!idToken) { relogin(); return false; }
-
-    let result;
-    try {
-      result = await callApi({ action: "slots", idToken });
-    } catch {
+    const body = await callApi({ action: "slots" });
+    if (!body || !body.ok) {
       if (!state.data) showStatus("讀取失敗，請確認網路連線後再試一次。", true);
       return false;
     }
 
-    if (result.status === 401) { relogin(); return false; }
-    if (!result.body || !result.body.ok) {
-      if (!state.data) showStatus("讀取失敗，請稍後再試一次。", true);
-      return false;
-    }
-
-    state.data = result.body;
+    state.data = body;
     chooseDate();
     hideStatus();
     render();
+    setupAdmin();
     return true;
   }
 
@@ -159,14 +177,14 @@
     if (days.length === 0) { state.selectedDate = null; return; }
     if (days.some((d) => d.date === state.selectedDate)) return;
 
-    const booking = state.data.me && state.data.me.booking;
-    const mineDay = booking && days.find((d) => d.date === booking.date);
+    const first = myBookings()[0];
+    const mineDay = first && days.find((d) => d.date === first.date);
     const openDay = days.find((d) => d.slots.some((s) => s.status === "open"));
     state.selectedDate = (mineDay || openDay || days[0]).date;
   }
 
   // -------------------------------------------------------------------
-  // 畫面
+  // 預約畫面
   // -------------------------------------------------------------------
 
   function render() {
@@ -176,15 +194,23 @@
   }
 
   function renderMyBooking() {
-    const booking = state.data.me && state.data.me.booking;
-    $("my-booking").hidden = !booking;
-    if (!booking) return;
+    const bookings = myBookings();
+    $("my-booking").hidden = bookings.length === 0;
+    if (bookings.length === 0) return;
 
-    const day = state.data.days.find((d) => d.date === booking.date);
-    const week = day ? `（${WEEKDAYS[day.weekday]}）` : "";
-    $("mine-date").textContent = `${formatDate(booking.date)}${week}`;
-    $("mine-time").textContent = formatHour(booking.hour);
-    $("mine-detail").textContent = `${booking.name}　${booking.service}`;
+    const list = $("mine-list");
+    list.textContent = "";
+    for (const b of bookings) {
+      const item = el("li", "mine__item");
+      const when = el("p", "mine__when");
+      when.append(el("span", "", formatDateWithWeekday(b.date)), " ", el("span", "", formatHour(b.hour)));
+      item.append(when, el("p", "mine__detail", `${b.name}　${b.service}`));
+      list.append(item);
+    }
+
+    $("mine-hint").textContent = isAdmin()
+      ? "如需取消，請到「管理」畫面的預約名單處理。"
+      : "如需取消或更改，請直接傳訊息給本官方帳號，由宮方為您處理。";
   }
 
   function renderDates() {
@@ -204,7 +230,7 @@
 
       let left;
       let modifier = "";
-      if (hasMine) { left = "已預約"; modifier = " date--mine"; }
+      if (hasMine && !isAdmin()) { left = "已預約"; modifier = " date--mine"; }
       else if (allClosed) { left = "暫停"; modifier = " date--closed"; }
       else if (open === 0) { left = "額滿"; modifier = " date--full"; }
       else left = `餘 ${open} 位`;
@@ -231,9 +257,10 @@
     $("slots-section").hidden = !day;
     if (!day) return;
 
-    const hasBooking = !!(state.data.me && state.data.me.booking);
-    $("slots-heading").textContent = `${formatDate(day.date)}（${WEEKDAYS[day.weekday]}）的時段`;
-    $("slots-note").hidden = !hasBooking;
+    // 一般信眾已有預約就不能再約；管理者不受限（可替他人代訂）
+    const canBook = isAdmin() || myBookings().length === 0;
+    $("slots-heading").textContent = `${formatDateWithWeekday(day.date)}的時段`;
+    $("slots-note").hidden = canBook;
 
     const list = $("slots");
     list.textContent = "";
@@ -245,11 +272,11 @@
       if (slot.mine) {
         row.classList.add("slot--mine");
         row.append(el("span", "slot__state", "您的預約"));
-      } else if (slot.status === "open" && !hasBooking) {
+      } else if (slot.status === "open" && canBook) {
         const button = el("button", "btn btn--outline", "預約");
         button.type = "button";
         button.setAttribute("aria-label", `預約 ${formatHour(slot.hour)}`);
-        button.addEventListener("click", () => openSheet(day, slot.hour, button));
+        button.addEventListener("click", () => openBookingSheet(day, slot.hour, button));
         row.append(button);
       } else if (slot.status === "open") {
         row.classList.add("slot--free");
@@ -273,19 +300,52 @@
   }
 
   // -------------------------------------------------------------------
+  // 從下方滑出的表單（預約表單與管理者的取消表單共用）
+  // -------------------------------------------------------------------
+
+  function openSheet(sheet, opener) {
+    state.sheet = sheet;
+    state.opener = opener || null;
+    $("sheet-backdrop").hidden = false;
+    sheet.hidden = false;
+    document.body.classList.add("sheet-open");
+  }
+
+  function closeSheet() {
+    if (state.sending || !state.sheet) return;
+    $("sheet-backdrop").hidden = true;
+    state.sheet.hidden = true;
+    state.sheet = null;
+    document.body.classList.remove("sheet-open");
+    state.picked = null;
+    if (state.opener && document.contains(state.opener)) state.opener.focus();
+    state.opener = null;
+  }
+
+  // -------------------------------------------------------------------
   // 預約表單
   // -------------------------------------------------------------------
 
-  function openSheet(day, hour, opener) {
+  function openBookingSheet(day, hour, opener) {
     state.picked = { date: day.date, weekday: day.weekday, hour };
-    state.opener = opener || null;
     $("success").hidden = true;
 
-    $("sheet-heading").textContent =
-      `${formatDate(day.date)}（${WEEKDAYS[day.weekday]}）${formatHour(hour)}`;
+    $("sheet-heading").textContent = `${formatDateWithWeekday(day.date)}${formatHour(hour)}`;
 
+    const admin = isAdmin();
     const displayName = state.data.me && state.data.me.displayName;
-    $("sheet-account").textContent = displayName ? `以 LINE 帳號「${displayName}」預約` : "";
+    if (admin) {
+      $("sheet-account").textContent = "您是管理者，可以替自己或他人預約。";
+    } else {
+      $("sheet-account").textContent = displayName ? `以 LINE 帳號「${displayName}」預約` : "";
+    }
+
+    // 管理者常替他人代訂，所以欄位名稱不同，也不自動帶入上次的姓名
+    $("label-name").textContent = admin ? "預約人的真實姓名" : "真實姓名";
+    $("field-note").hidden = !admin;
+    $("input-note").value = "";
+    if (admin) $("input-name").value = "";
+    else if (!$("input-name").value) $("input-name").value = storageGet(localStorage, NAME_KEY) || "";
 
     // 服務事項的選項由後端提供，後端改了這裡會自動跟著變
     const services = $("services");
@@ -300,25 +360,9 @@
       services.append(label);
     }
 
-    if (!$("input-name").value) {
-      $("input-name").value = storageGet(localStorage, NAME_KEY) || "";
-    }
-
     showStep("form");
-    $("sheet-backdrop").hidden = false;
-    $("sheet").hidden = false;
-    document.body.classList.add("sheet-open");
+    openSheet($("sheet"), opener);
     $("input-name").focus();
-  }
-
-  function closeSheet() {
-    if (state.sending) return;
-    $("sheet-backdrop").hidden = true;
-    $("sheet").hidden = true;
-    document.body.classList.remove("sheet-open");
-    state.picked = null;
-    if (state.opener && document.contains(state.opener)) state.opener.focus();
-    state.opener = null;
   }
 
   function showStep(step) {
@@ -336,23 +380,26 @@
   function readForm() {
     const name = $("input-name").value.trim();
     const checked = document.querySelector('input[name="service"]:checked');
-    return { name, service: checked ? checked.value : "" };
+    const note = isAdmin() ? $("input-note").value.trim() : "";
+    return { name, service: checked ? checked.value : "", note };
   }
 
   // 第一步 → 第二步
   function goConfirm(event) {
     event.preventDefault();
-    const { name, service } = readForm();
+    const { name, service, note } = readForm();
 
     if (!name) { showError("form-error", "請填寫真實姓名。"); $("input-name").focus(); return; }
     if ([...name].length > 30) { showError("form-error", "姓名請勿超過 30 個字。"); return; }
     if (!service) { showError("form-error", "請選擇服務事項。"); return; }
 
     const p = state.picked;
-    $("confirm-date").textContent = `${formatDate(p.date)}（${WEEKDAYS[p.weekday]}）`;
+    $("confirm-date").textContent = formatDateWithWeekday(p.date);
     $("confirm-time").textContent = formatHour(p.hour);
     $("confirm-name").textContent = name;
     $("confirm-service").textContent = service;
+    $("confirm-note-row").hidden = !note;
+    $("confirm-note").textContent = note;
     showStep("confirm");
     $("btn-submit").focus();
   }
@@ -361,37 +408,28 @@
   async function submitBooking() {
     if (state.sending || !state.picked) return;
 
-    const idToken = getIdToken();
-    if (!idToken) { relogin(); return; }
-
-    const { name, service } = readForm();
+    const { name, service, note } = readForm();
     const { date, hour } = state.picked;
+    const admin = isAdmin();
 
     state.sending = true;
     $("btn-submit").disabled = true;
     $("btn-submit").textContent = "預約中…";
     $("confirm-error").hidden = true;
 
-    let result = null;
-    try {
-      result = await callApi({ action: "book", idToken, date, hour, name, service });
-    } catch {
-      result = null;
-    }
+    const body = await callApi({ action: "book", date, hour, name, service, note });
 
     state.sending = false;
     $("btn-submit").disabled = false;
     $("btn-submit").textContent = "確認預約";
 
-    if (!result) {
+    if (!body) {
       showError("confirm-error", "送出失敗，請確認網路連線後再按一次。");
       return;
     }
-    if (result.status === 401) { relogin(); return; }
 
-    const body = result.body || {};
     if (body.ok) {
-      storageSet(localStorage, NAME_KEY, name);
+      if (!admin) storageSet(localStorage, NAME_KEY, name);
       closeSheet();
       await loadSlots();
       $("success").hidden = false;
@@ -412,6 +450,57 @@
   }
 
   // -------------------------------------------------------------------
+  // 管理者：切換畫面
+  // -------------------------------------------------------------------
+
+  function setupAdmin() {
+    if (!isAdmin() || !window.TSATAdmin) {
+      $("tabs").hidden = true;
+      if (state.view === "admin") showView("booking");
+      return;
+    }
+    $("tabs").hidden = false;
+    if (!state.adminReady) {
+      state.adminReady = true;
+      window.TSATAdmin.init();
+    }
+  }
+
+  function showView(view) {
+    state.view = view;
+    $("view-booking").hidden = view !== "booking";
+    $("view-admin").hidden = view !== "admin";
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
+    });
+    if (view === "admin" && window.TSATAdmin) window.TSATAdmin.refresh();
+    if (view === "booking" && state.data) loadSlots();
+  }
+
+  // -------------------------------------------------------------------
+  // 複製自己的識別碼（LINE 使用者 ID），新增管理者時使用
+  // -------------------------------------------------------------------
+
+  async function copyMyId() {
+    const decoded = liff.getDecodedIDToken();
+    const userId = decoded && decoded.sub;
+    if (!userId) return;
+
+    try {
+      await navigator.clipboard.writeText(userId);
+      $("copy-id").textContent = "已複製識別碼";
+      setTimeout(() => { $("copy-id").textContent = "複製我的識別碼"; }, 2500);
+    } catch {
+      // 有些環境不允許自動複製，改成顯示出來讓使用者長按複製
+      const box = $("copy-id-text");
+      box.value = userId;
+      box.hidden = false;
+      box.focus();
+      box.select();
+    }
+  }
+
+  // -------------------------------------------------------------------
   // 啟動
   // -------------------------------------------------------------------
 
@@ -424,14 +513,20 @@
     $("btn-submit").addEventListener("click", submitBooking);
     $("btn-back").addEventListener("click", () => { showStep("form"); $("input-name").focus(); });
     $("sheet-backdrop").addEventListener("click", closeSheet);
+    $("copy-id").addEventListener("click", copyMyId);
     document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeSheet));
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => showView(tab.dataset.view));
+    });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !$("sheet").hidden) closeSheet();
+      if (e.key === "Escape" && state.sheet) closeSheet();
     });
 
-    // 頁面從背景回到前景時更新時段，避免看到舊資料
+    // 頁面從背景回到前景時更新資料，避免看到舊的內容
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && state.data && $("sheet").hidden) loadSlots();
+      if (document.visibilityState !== "visible" || !state.data || state.sheet) return;
+      if (state.view === "admin" && window.TSATAdmin) window.TSATAdmin.refresh();
+      else loadSlots();
     });
   }
 
@@ -456,8 +551,15 @@
       return;
     }
 
+    $("copy-id").hidden = false;
     await loadSlots();
   }
+
+  // 提供給 admin.js 共用
+  window.TSAT = {
+    state, $, el, callApi, loadSlots, openSheet, closeSheet, showError,
+    formatDate, formatDateWithWeekday, formatHour, WEEKDAYS, weekdayOf,
+  };
 
   start();
 })();
